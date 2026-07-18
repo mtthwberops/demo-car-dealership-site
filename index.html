@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX Motors — Premium Vehicle Showcase</title>
+  <meta name="description" content="Explore the exclusive APEX Motors collection. Schedule a private viewing of our curated lineup of luxury performance vehicles." />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            accent: '#FF3C00',
+            'accent-hover': '#E63500',
+            obsidian: '#0A0A0A',
+            carbon: '#111111',
+            slate: '#1A1A1A',
+            ash: '#2A2A2A',
+            steel: '#9A9A9A',
+          },
+          letterSpacing: {
+            ultrawide: '0.25em',
+            megawide: '0.35em',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ---------- CSS Custom Properties & Globals ---------- */
+    :root {
+      --accent: #FF3C00;
+      --accent-hover: #E63500;
+      --glass-bg: rgba(10, 10, 10, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.06);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-family: 'Inter', sans-serif; background: #050505; color: #FFFFFF; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Glassmorphism Nav */
+    .nav-glass {
+      background: rgba(10, 10, 10, 0.45);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--glass-border);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    .nav-glass.scrolled {
+      background: rgba(10, 10, 10, 0.88);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Hero parallax overlay */
+    .hero-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(5, 5, 5, 0.35) 0%,
+        rgba(5, 5, 5, 0.70) 55%,
+        rgba(5, 5, 5, 1) 100%
+      );
+    }
+
+    /* Card hover lift */
+    .card-lift {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-lift:hover {
+      transform: translateY(-8px) scale(1.015);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 60, 0, 0.12);
+    }
+
+    /* Spec bar fill animation */
+    .spec-fill {
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 0%;
+    }
+    .spec-fill.animated { /* width set via inline style */ }
+
+    /* Accent underline animation */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Button glow pulse */
+    .btn-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-glow::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: var(--accent);
+      opacity: 0;
+      filter: blur(18px);
+      transition: opacity 0.4s ease;
+      z-index: -1;
+      border-radius: inherit;
+    }
+    .btn-glow:hover::before { opacity: 0.45; }
+
+    /* Fade-in-up animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Input focus glow */
+    .input-glow:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(255, 60, 0, 0.15);
+      outline: none;
+    }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Subtle grain texture */
+    .grain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mobile-menu.open { transform: translateX(0); }
+
+    /* Horizontal divider accent */
+    .divider-accent {
+      width: 60px;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    /* Image reveal on card hover */
+    .card-img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+    }
+    .card-lift:hover .card-img {
+      transform: scale(1.06);
+    }
+
+    /* Pulsing dot */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.8); }
+    }
+    .pulse-dot { animation: pulse-dot 2s infinite; }
+  </style>
+</head>
+
+<body class="font-inter bg-[#050505] text-white antialiased">
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav id="mainNav" class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+      <!-- Logo -->
+      <a href="#" id="navLogo" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 bg-accent rounded-sm flex items-center justify-center transition-transform duration-300 group-hover:rotate-12">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4.5L19.1 19H4.9L12 6.5z"/></svg>
+        </div>
+        <span class="text-lg font-bold tracking-ultrawide uppercase">APEX</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-10">
+        <a href="#inventory" class="nav-link text-sm font-medium tracking-widest uppercase text-steel hover:text-white transition-colors duration-300">Inventory</a>
+        <a href="#showroom" class="nav-link text-sm font-medium tracking-widest uppercase text-steel hover:text-white transition-colors duration-300">Showroom</a>
+        <a href="#booking" class="nav-link text-sm font-medium tracking-widest uppercase text-steel hover:text-white transition-colors duration-300">Book Visit</a>
+      </div>
+
+      <!-- CTA + Hamburger -->
+      <div class="flex items-center gap-4">
+        <a href="#booking" id="navCTA" class="hidden sm:inline-flex btn-glow items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-bold tracking-widest uppercase px-6 py-3 rounded transition-colors duration-300">
+          <span>Book Now</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <!-- Mobile Hamburger -->
+        <button id="menuToggle" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Toggle menu">
+          <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="bar1"></span>
+          <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="bar2"></span>
+          <span class="block w-4 h-0.5 bg-white transition-all duration-300 ml-auto" id="bar3"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Panel -->
+  <div id="mobileMenu" class="mobile-menu fixed inset-0 z-40 bg-obsidian flex flex-col items-center justify-center gap-8 md:hidden">
+    <a href="#inventory" class="mobile-link text-2xl font-bold tracking-ultrawide uppercase text-steel hover:text-accent transition-colors duration-300">Inventory</a>
+    <a href="#showroom" class="mobile-link text-2xl font-bold tracking-ultrawide uppercase text-steel hover:text-accent transition-colors duration-300">Showroom</a>
+    <a href="#booking" class="mobile-link text-2xl font-bold tracking-ultrawide uppercase text-steel hover:text-accent transition-colors duration-300">Book Visit</a>
+    <div class="divider-accent mt-4"></div>
+    <a href="#booking" class="mobile-link btn-glow bg-accent hover:bg-accent-hover text-white text-sm font-bold tracking-widest uppercase px-8 py-4 rounded mt-2 transition-colors duration-300">Book Now</a>
+  </div>
+
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden grain">
+    <!-- Background Image -->
+    <div class="absolute inset-0">
+      <img src="hero_background.png" alt="Luxury vehicle on mountain road" class="w-full h-full object-cover object-center" />
+      <div class="hero-overlay absolute inset-0"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+      <div class="reveal" data-delay="0">
+        <div class="flex items-center justify-center gap-3 mb-8">
+          <span class="w-2 h-2 bg-accent rounded-full pulse-dot"></span>
+          <span class="text-xs font-semibold tracking-megawide uppercase text-steel">Now Accepting Reservations</span>
+        </div>
+      </div>
+
+      <h1 class="reveal text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase leading-[0.9] mb-6" data-delay="150">
+        Engineered<br/>
+        <span class="text-accent">Beyond</span><br/>
+        Expectation
+      </h1>
+
+      <p class="reveal text-base sm:text-lg text-steel font-light tracking-wide max-w-xl mx-auto mb-10 leading-relaxed" data-delay="300">
+        A curated collection of the world's most extraordinary performance vehicles. By appointment only.
+      </p>
+
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4" data-delay="450">
+        <a href="#booking" class="btn-glow bg-accent hover:bg-accent-hover text-white text-sm font-bold tracking-widest uppercase px-10 py-4 rounded transition-colors duration-300 w-full sm:w-auto text-center">
+          Schedule Private Viewing
+        </a>
+        <a href="#inventory" class="border border-white/15 hover:border-white/40 text-white text-sm font-medium tracking-widest uppercase px-10 py-4 rounded transition-all duration-300 hover:bg-white/5 w-full sm:w-auto text-center">
+          View Collection
+        </a>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="reveal absolute bottom-10 left-1/2 -translate-x-1/2" data-delay="600">
+        <div class="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center pt-2">
+          <div class="w-1 h-3 bg-accent rounded-full animate-bounce"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== STATS BAR ===================== -->
+  <section class="relative bg-carbon border-y border-white/5">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="reveal text-center" data-delay="0">
+        <div class="text-3xl sm:text-4xl font-black text-accent tracking-tight">42+</div>
+        <div class="text-xs font-medium tracking-ultrawide uppercase text-steel mt-2">Curated Vehicles</div>
+      </div>
+      <div class="reveal text-center" data-delay="100">
+        <div class="text-3xl sm:text-4xl font-black text-white tracking-tight">12</div>
+        <div class="text-xs font-medium tracking-ultrawide uppercase text-steel mt-2">Exclusive Brands</div>
+      </div>
+      <div class="reveal text-center" data-delay="200">
+        <div class="text-3xl sm:text-4xl font-black text-white tracking-tight">98%</div>
+        <div class="text-xs font-medium tracking-ultrawide uppercase text-steel mt-2">Client Satisfaction</div>
+      </div>
+      <div class="reveal text-center" data-delay="300">
+        <div class="text-3xl sm:text-4xl font-black text-accent tracking-tight">VIP</div>
+        <div class="text-xs font-medium tracking-ultrawide uppercase text-steel mt-2">Private Showroom</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== VEHICLE SHOWCASE GRID ===================== -->
+  <section id="inventory" class="relative py-24 sm:py-32 bg-[#050505]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+      <!-- Section Header -->
+      <div class="text-center mb-16 sm:mb-20">
+        <div class="reveal" data-delay="0">
+          <span class="text-xs font-semibold tracking-megawide uppercase text-steel">The Collection</span>
+        </div>
+        <h2 class="reveal text-4xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase mt-4 mb-6" data-delay="100">
+          Featured <span class="text-accent">Vehicles</span>
+        </h2>
+        <div class="reveal flex justify-center" data-delay="200">
+          <div class="divider-accent"></div>
+        </div>
+      </div>
+
+      <!-- Grid -->
+      <div id="showroom" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        <!-- Card 1 — Model S Obsidian -->
+        <div class="reveal card-lift bg-carbon rounded-xl overflow-hidden border border-white/5 group" data-delay="0">
+          <div class="relative overflow-hidden aspect-[16/10]">
+            <img src="car_sedan_black.png" alt="Model S Obsidian" class="card-img w-full h-full object-cover" />
+            <div class="absolute top-4 left-4 bg-accent/90 text-white text-[10px] font-bold tracking-ultrawide uppercase px-3 py-1.5 rounded">New Arrival</div>
+          </div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-wide uppercase mb-1">Model S Obsidian</h3>
+            <p class="text-sm text-steel font-light tracking-wide mb-6">Electric Performance Sedan</p>
+
+            <!-- Spec Bars -->
+            <div class="space-y-4 mb-8">
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Range</span><span class="text-white">396 mi</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="88%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Top Speed</span><span class="text-white">200 mph</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="92%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">0-60 mph</span><span class="text-white">1.99 s</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="97%"></div></div>
+              </div>
+            </div>
+
+            <button onclick="scrollToBooking('Model S Obsidian')" class="w-full border border-white/10 hover:border-accent hover:bg-accent/5 text-white text-xs font-bold tracking-widest uppercase py-3.5 rounded transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <span>Explore Details</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2 — Vanguard X -->
+        <div class="reveal card-lift bg-carbon rounded-xl overflow-hidden border border-white/5 group" data-delay="150">
+          <div class="relative overflow-hidden aspect-[16/10]">
+            <img src="car_suv_white.png" alt="Vanguard X" class="card-img w-full h-full object-cover" />
+            <div class="absolute top-4 left-4 bg-white/10 backdrop-blur-sm text-white text-[10px] font-bold tracking-ultrawide uppercase px-3 py-1.5 rounded border border-white/10">Limited Edition</div>
+          </div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-wide uppercase mb-1">Vanguard X</h3>
+            <p class="text-sm text-steel font-light tracking-wide mb-6">Performance Luxury SUV</p>
+
+            <div class="space-y-4 mb-8">
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Range</span><span class="text-white">348 mi</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="78%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Top Speed</span><span class="text-white">163 mph</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="72%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">0-60 mph</span><span class="text-white">3.5 s</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="70%"></div></div>
+              </div>
+            </div>
+
+            <button onclick="scrollToBooking('Vanguard X')" class="w-full border border-white/10 hover:border-accent hover:bg-accent/5 text-white text-xs font-bold tracking-widest uppercase py-3.5 rounded transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <span>Explore Details</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3 — Phantom GT -->
+        <div class="reveal card-lift bg-carbon rounded-xl overflow-hidden border border-white/5 group" data-delay="300">
+          <div class="relative overflow-hidden aspect-[16/10]">
+            <img src="car_coupe_gray.png" alt="Phantom GT" class="card-img w-full h-full object-cover" />
+          </div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-wide uppercase mb-1">Phantom GT</h3>
+            <p class="text-sm text-steel font-light tracking-wide mb-6">Grand Touring Coupé</p>
+
+            <div class="space-y-4 mb-8">
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Range</span><span class="text-white">310 mi</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="70%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Top Speed</span><span class="text-white">205 mph</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="95%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">0-60 mph</span><span class="text-white">2.4 s</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="90%"></div></div>
+              </div>
+            </div>
+
+            <button onclick="scrollToBooking('Phantom GT')" class="w-full border border-white/10 hover:border-accent hover:bg-accent/5 text-white text-xs font-bold tracking-widest uppercase py-3.5 rounded transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <span>Explore Details</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 4 — Aether Roadster -->
+        <div class="reveal card-lift bg-carbon rounded-xl overflow-hidden border border-white/5 group" data-delay="450">
+          <div class="relative overflow-hidden aspect-[16/10]">
+            <img src="car_gt_blue.png" alt="Aether Roadster" class="card-img w-full h-full object-cover" />
+            <div class="absolute top-4 left-4 bg-accent/90 text-white text-[10px] font-bold tracking-ultrawide uppercase px-3 py-1.5 rounded">Exclusive</div>
+          </div>
+          <div class="p-6 sm:p-8">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-wide uppercase mb-1">Aether Roadster</h3>
+            <p class="text-sm text-steel font-light tracking-wide mb-6">Open-Top Hyper Tourer</p>
+
+            <div class="space-y-4 mb-8">
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Range</span><span class="text-white">280 mi</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="62%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">Top Speed</span><span class="text-white">250+ mph</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="99%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium tracking-widest uppercase mb-1.5">
+                  <span class="text-steel">0-60 mph</span><span class="text-white">1.9 s</span>
+                </div>
+                <div class="h-1 bg-ash rounded-full overflow-hidden"><div class="spec-fill h-full bg-accent rounded-full" data-width="98%"></div></div>
+              </div>
+            </div>
+
+            <button onclick="scrollToBooking('Aether Roadster')" class="w-full border border-white/10 hover:border-accent hover:bg-accent/5 text-white text-xs font-bold tracking-widest uppercase py-3.5 rounded transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <span>Explore Details</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end grid -->
+    </div>
+  </section>
+
+
+  <!-- ===================== LEAD CAPTURE FORM ===================== -->
+  <section id="booking" class="relative py-24 sm:py-32 bg-carbon grain overflow-hidden">
+    <!-- Decorative gradient orb -->
+    <div class="absolute -top-40 -right-40 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-accent/3 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto px-6 lg:px-10">
+
+      <!-- Section Header -->
+      <div class="text-center mb-14">
+        <div class="reveal" data-delay="0">
+          <span class="text-xs font-semibold tracking-megawide uppercase text-steel">By Appointment Only</span>
+        </div>
+        <h2 class="reveal text-4xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase mt-4 mb-6" data-delay="100">
+          Experience It<br/><span class="text-accent">In Person</span>
+        </h2>
+        <div class="reveal flex justify-center mb-6" data-delay="200">
+          <div class="divider-accent"></div>
+        </div>
+        <p class="reveal text-sm sm:text-base text-steel font-light tracking-wide max-w-md mx-auto leading-relaxed" data-delay="300">
+          Reserve a private viewing at our exclusive showroom. Our concierge team will prepare a bespoke experience tailored to your preferences.
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form id="bookingForm" class="reveal space-y-5" data-delay="400">
+        <!-- Row: Name + Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="fullName" class="block text-xs font-medium tracking-widest uppercase text-steel mb-2">Full Name</label>
+            <input type="text" id="fullName" name="fullName" required placeholder="John Doe"
+              class="input-glow w-full bg-slate border border-white/10 text-white text-sm font-light px-5 py-4 rounded placeholder-white/25 transition-all duration-300" />
+          </div>
+          <div>
+            <label for="email" class="block text-xs font-medium tracking-widest uppercase text-steel mb-2">Email</label>
+            <input type="email" id="email" name="email" required placeholder="john@example.com"
+              class="input-glow w-full bg-slate border border-white/10 text-white text-sm font-light px-5 py-4 rounded placeholder-white/25 transition-all duration-300" />
+          </div>
+        </div>
+
+        <!-- Row: Phone + Vehicle -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="phone" class="block text-xs font-medium tracking-widest uppercase text-steel mb-2">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required placeholder="+1 (555) 000-0000"
+              class="input-glow w-full bg-slate border border-white/10 text-white text-sm font-light px-5 py-4 rounded placeholder-white/25 transition-all duration-300" />
+          </div>
+          <div>
+            <label for="vehicleModel" class="block text-xs font-medium tracking-widest uppercase text-steel mb-2">Vehicle of Interest</label>
+            <select id="vehicleModel" name="vehicleModel" required
+              class="input-glow w-full bg-slate border border-white/10 text-white text-sm font-light px-5 py-4 rounded appearance-none transition-all duration-300 cursor-pointer"
+              style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239A9A9A' viewBox='0 0 16 16'%3E%3Cpath d='M1.646 4.646a.5.5 0 01.708 0L8 10.293l5.646-5.647a.5.5 0 01.708.708l-6 6a.5.5 0 01-.708 0l-6-6a.5.5 0 010-.708z'/%3E%3C/svg%3E&quot;); background-repeat: no-repeat; background-position: right 1.25rem center;">
+              <option value="" disabled selected class="text-white/25">Select a model</option>
+              <option value="Model S Obsidian">Model S Obsidian</option>
+              <option value="Vanguard X">Vanguard X</option>
+              <option value="Phantom GT">Phantom GT</option>
+              <option value="Aether Roadster">Aether Roadster</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date/Time -->
+        <div>
+          <label for="preferredDate" class="block text-xs font-medium tracking-widest uppercase text-steel mb-2">Preferred Date &amp; Time</label>
+          <input type="datetime-local" id="preferredDate" name="preferredDate" required
+            class="input-glow w-full bg-slate border border-white/10 text-white text-sm font-light px-5 py-4 rounded transition-all duration-300" />
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" id="submitBtn" class="btn-glow w-full bg-accent hover:bg-accent-hover text-white text-sm font-bold tracking-widest uppercase py-4 rounded transition-colors duration-300 flex items-center justify-center gap-3 mt-4">
+          <span>Confirm Reservation</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
+
+        <p class="text-center text-[11px] text-steel/60 font-light tracking-wide mt-4">Your information is kept strictly confidential. We will never share your data.</p>
+      </form>
+
+    </div>
+  </section>
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-obsidian border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 py-14">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-accent rounded-sm flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4.5L19.1 19H4.9L12 6.5z"/></svg>
+          </div>
+          <span class="text-sm font-bold tracking-ultrawide uppercase">APEX Motors</span>
+        </div>
+
+        <!-- Links -->
+        <div class="flex flex-wrap justify-center gap-8">
+          <a href="#inventory" class="text-xs font-medium tracking-widest uppercase text-steel hover:text-accent transition-colors duration-300">Inventory</a>
+          <a href="#showroom" class="text-xs font-medium tracking-widest uppercase text-steel hover:text-accent transition-colors duration-300">Showroom</a>
+          <a href="#booking" class="text-xs font-medium tracking-widest uppercase text-steel hover:text-accent transition-colors duration-300">Book Visit</a>
+        </div>
+
+        <!-- Copyright -->
+        <p class="text-[11px] text-steel/50 tracking-wider">&copy; 2026 APEX Motors. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ===================== SUCCESS MODAL ===================== -->
+  <div id="successModal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-6 opacity-0 pointer-events-none transition-opacity duration-500">
+    <div id="modalContent" class="bg-carbon border border-white/10 rounded-2xl p-8 sm:p-12 max-w-md w-full text-center transform scale-90 transition-transform duration-500 shadow-2xl">
+      <!-- Animated Checkmark -->
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-accent/10 border-2 border-accent flex items-center justify-center">
+        <svg id="checkSvg" class="w-10 h-10 text-accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-dasharray="40" stroke-dashoffset="40" style="transition: stroke-dashoffset 0.6s ease 0.3s;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <h3 class="text-2xl sm:text-3xl font-black tracking-tight uppercase mb-3">Reservation<br/><span class="text-accent">Confirmed</span></h3>
+      <p class="text-sm text-steel font-light leading-relaxed mb-2">Thank you, <span id="modalName" class="text-white font-medium">—</span>.</p>
+      <p class="text-sm text-steel font-light leading-relaxed mb-8">Our concierge team will reach out within 24 hours to finalize your private viewing of the <span id="modalVehicle" class="text-accent font-medium">—</span>.</p>
+
+      <button id="closeModal" class="w-full bg-accent hover:bg-accent-hover text-white text-xs font-bold tracking-widest uppercase py-4 rounded transition-colors duration-300">
+        Close
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    /* ---------- Navigation: Glassmorphism on Scroll ---------- */
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    /* ---------- Mobile Menu Toggle ---------- */
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    const bar3 = document.getElementById('bar3');
+    let menuOpen = false;
+
+    menuToggle.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      document.body.style.overflow = menuOpen ? 'hidden' : '';
+      // Animate hamburger → X
+      if (menuOpen) {
+        bar1.style.transform = 'rotate(45deg) translate(4px, 4px)';
+        bar2.style.opacity = '0';
+        bar3.style.transform = 'rotate(-45deg) translate(4px, -4px)';
+        bar3.style.width = '1.5rem';
+      } else {
+        bar1.style.transform = '';
+        bar2.style.opacity = '';
+        bar3.style.transform = '';
+        bar3.style.width = '';
+      }
+    });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+        bar1.style.transform = '';
+        bar2.style.opacity = '';
+        bar3.style.transform = '';
+        bar3.style.width = '';
+      });
+    });
+
+    /* ---------- Scroll Reveal (IntersectionObserver) ---------- */
+    const revealElements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const delay = parseInt(entry.target.dataset.delay || '0', 10);
+            setTimeout(() => entry.target.classList.add('visible'), delay);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealElements.forEach((el) => observer.observe(el));
+
+    /* ---------- Spec Bar Fill Animation ---------- */
+    const specBars = document.querySelectorAll('.spec-fill');
+    const specObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const target = entry.target;
+            target.style.width = target.dataset.width;
+            target.classList.add('animated');
+            specObserver.unobserve(target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    specBars.forEach((bar) => specObserver.observe(bar));
+
+    /* ---------- Scroll To Booking (from "Explore Details") ---------- */
+    function scrollToBooking(vehicleName) {
+      const dropdown = document.getElementById('vehicleModel');
+      // Pre-select the vehicle in the dropdown
+      for (const option of dropdown.options) {
+        if (option.value === vehicleName) {
+          option.selected = true;
+          break;
+        }
+      }
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+      // Focus the first input after scroll
+      setTimeout(() => document.getElementById('fullName').focus(), 800);
+    }
+
+    /* ---------- Form Submission & Success Modal ---------- */
+    const form = document.getElementById('bookingForm');
+    const modal = document.getElementById('successModal');
+    const modalContent = document.getElementById('modalContent');
+    const checkSvg = document.getElementById('checkSvg');
+    const closeBtn = document.getElementById('closeModal');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('fullName').value.trim();
+      const vehicle = document.getElementById('vehicleModel').value;
+
+      // Populate modal
+      document.getElementById('modalName').textContent = name;
+      document.getElementById('modalVehicle').textContent = vehicle;
+
+      // Show modal
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      modalContent.style.transform = 'scale(1)';
+      document.body.style.overflow = 'hidden';
+
+      // Animate checkmark
+      setTimeout(() => { checkSvg.style.strokeDashoffset = '0'; }, 100);
+
+      // Reset form
+      form.reset();
+    });
+
+    // Close modal
+    function hideModal() {
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100');
+      modalContent.style.transform = 'scale(0.9)';
+      document.body.style.overflow = '';
+      // Reset checkmark for next time
+      setTimeout(() => { checkSvg.style.strokeDashoffset = '40'; }, 500);
+    }
+
+    closeBtn.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) hideModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideModal();
+    });
+  </script>
+
+</body>
+</html>
